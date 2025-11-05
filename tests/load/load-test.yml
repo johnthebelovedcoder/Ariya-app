@@ -1,0 +1,179 @@
+{
+  "config": {
+    "target": "http://localhost:3000",
+    "phases": [
+      {
+        "duration": 60,
+        "arrivalRate": 20,
+        "name": "Warm up"
+      },
+      {
+        "duration": 120,
+        "arrivalRate": 50,
+        "name": "Ramp up load"
+      },
+      {
+        "duration": 600,
+        "arrivalRate": 50,
+        "name": "Sustained load"
+      }
+    ],
+    "defaults": {
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer {{ auth_token }}"
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "name": "User Authentication Flow",
+      "flow": [
+        {
+          "post": {
+            "url": "/auth/login",
+            "json": {
+              "email": "test@example.com",
+              "password": "password123"
+            },
+            "capture": {
+              "json": "$.access_token",
+              "as": "auth_token"
+            }
+          }
+        },
+        {
+          "get": {
+            "url": "/users/profile"
+          }
+        },
+        {
+          "get": {
+            "url": "/events"
+          }
+        },
+        {
+          "get": {
+            "url": "/vendors"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payment Processing Flow",
+      "flow": [
+        {
+          "post": {
+            "url": "/auth/login",
+            "json": {
+              "email": "customer@example.com",
+              "password": "customerpass123"
+            },
+            "capture": {
+              "json": "$.access_token",
+              "as": "auth_token"
+            }
+          }
+        },
+        {
+          "get": {
+            "url": "/events/my-events"
+          }
+        },
+        {
+          "post": {
+            "url": "/bookings",
+            "json": {
+              "eventId": "event-123",
+              "vendorId": "vendor-456",
+              "amount": 5000,
+              "bookingDate": "2025-12-25T10:00:00Z"
+            }
+          }
+        },
+        {
+          "post": {
+            "url": "/payments/process",
+            "json": {
+              "bookingId": "booking-789",
+              "amount": 5000,
+              "method": "CARD",
+              "token": "tok_visa_debit"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendor Management Flow",
+      "flow": [
+        {
+          "post": {
+            "url": "/auth/login",
+            "json": {
+              "email": "vendor@example.com",
+              "password": "vendorpass123"
+            },
+            "capture": {
+              "json": "$.access_token",
+              "as": "auth_token"
+            }
+          }
+        },
+        {
+          "get": {
+            "url": "/vendors/my-vendor"
+          }
+        },
+        {
+          "get": {
+            "url": "/bookings/vendor/my-bookings"
+          }
+        },
+        {
+          "get": {
+            "url": "/payments/vendor/my-payments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Operations Flow",
+      "flow": [
+        {
+          "post": {
+            "url": "/auth/login",
+            "json": {
+              "email": "admin@example.com",
+              "password": "adminpass123"
+            },
+            "capture": {
+              "json": "$.access_token",
+              "as": "auth_token"
+            }
+          }
+        },
+        {
+          "get": {
+            "url": "/admin/users"
+          }
+        },
+        {
+          "get": {
+            "url": "/admin/vendors"
+          }
+        },
+        {
+          "get": {
+            "url": "/admin/stats"
+          }
+        },
+        {
+          "get": {
+            "url": "/admin/reports"
+          }
+        }
+      ]
+    }
+  ]
+}
